@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MULTIDATA — Archivo Abierto · ATAM UNA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR FIJA -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <a href="#inicio" class="logo-link" data-tab-trigger="inicio">
+        <span class="pixel-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <rect x="0" y="0" width="8" height="8" fill="#e6005c"/>
+            <rect x="16" y="0" width="8" height="8" fill="#e6005c"/>
+            <rect x="8" y="4" width="8" height="16" fill="#e6005c"/>
+            <rect x="0" y="8" width="24" height="8" fill="#e6005c"/>
+            <rect x="0" y="16" width="8" height="8" fill="#e6005c"/>
+            <rect x="16" y="16" width="8" height="8" fill="#e6005c"/>
+          </svg>
+        </span>
+        <span class="logo-text">MULTIDATA</span>
+      </a>
+      <div class="topbar-sub">
+        <span>ARCHIVO ABIERTO</span>
+        <span>UNA</span>
+      </div>
+    </div>
+
+    <!-- Acciones Desktop -->
+    <nav class="topbar-actions desktop-only">
+      <a href="#contacto" class="btn-top btn-contact" id="btn-contacto">CONTACTO</a>
+      <a href="TU_LINK_DE_GOOGLE_FORMS_AQUI" target="_blank" rel="noopener" class="btn-top btn-add-review">
+        + SUMAR RESEÑA
+      </a>
+    </nav>
+
+    <!-- Botón Menú Mobile -->
+    <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Abrir menú">
+      <span class="hamburger-icon" id="hamburger-icon">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+      <span class="vertical-menu-label">MENÚ</span>
+    </button>
+  </header>
+
+  <!-- MENÚ DESPLEGABLE MOBILE (ÍNDICE DE SOLAPAS) -->
+  <div class="mobile-drawer-overlay" id="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer-panel">
+      <div class="drawer-header">
+        <span class="mono-label text-light-muted">ARCHIVADOR / ÍNDICE</span>
+        <span class="drawer-title">Elegí una solapa</span>
+      </div>
+
+      <div class="drawer-tabs-list">
+        <button class="drawer-tab tab-inicio active" data-tab="inicio">
+          <div class="drawer-tab-left">
+            <span class="tab-num">00</span>
+            <span class="tab-label">INICIO</span>
+          </div>
+          <span class="drawer-arrow">→</span>
+        </button>
+
+        <button class="drawer-tab tab-1" data-tab="anio-1">
+          <div class="drawer-tab-left">
+            <span class="tab-num">01</span>
+            <span class="tab-label">1º AÑO</span>
+          </div>
+          <span class="drawer-arrow">→</span>
+        </button>
+
+        <button class="drawer-tab tab-2" data-tab="anio-2">
+          <div class="drawer-tab-left">
+            <span class="tab-num">02</span>
+            <span class="tab-label">2º AÑO</span>
+          </div>
+          <span class="drawer-arrow">→</span>
+        </button>
+
+        <button class="drawer-tab tab-3" data-tab="anio-3">
+          <div class="drawer-tab-left">
+            <span class="tab-num">03</span>
+            <span class="tab-label">3º AÑO</span>
+          </div>
+          <span class="drawer-arrow">→</span>
+        </button>
+
+        <button class="drawer-tab tab-4" data-tab="anio-4">
+          <div class="drawer-tab-left">
+            <span class="tab-num">04</span>
+            <span class="tab-label">4º + TESIS</span>
+          </div>
+          <span class="drawer-arrow">→</span>
+        </button>
+      </div>
+
+      <div class="drawer-footer-actions">
+        <a href="#contacto" class="drawer-btn-outline" id="mobile-btn-contacto">CONTACTO</a>
+        <a href="TU_LINK_DE_GOOGLE_FORMS_AQUI" target="_blank" rel="noopener" class="drawer-btn-yellow">
+          + SUMAR RESEÑA
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR PRINCIPAL CON FONDO DE PUNTOS -->
+  <main class="workspace">
+    <div class="binder-wrapper">
+
+      <!-- PESTAÑAS DEL ARCHIVADOR (DESKTOP) -->
+      <div class="folder-tabs desktop-tabs" role="tablist" aria-label="Años de la carrera">
+        <button class="folder-tab tab-inicio active" role="tab" aria-selected="true" data-tab="inicio">
+          <span class="tab-num">00</span>
+          <span class="tab-label">INICIO</span>
+        </button>
+        <button class="folder-tab tab-1" role="tab" aria-selected="false" data-tab="anio-1">
+          <span class="tab-num">01</span>
+          <span class="tab-label">1º AÑO</span>
+        </button>
+        <button class="folder-tab tab-2" role="tab" aria-selected="false" data-tab="anio-2">
+          <span class="tab-num">02</span>
+          <span class="tab-label">2º AÑO</span>
+        </button>
+        <button class="folder-tab tab-3" role="tab" aria-selected="false" data-tab="anio-3">
+          <span class="tab-num">03</span>
+          <span class="tab-label">3º AÑO</span>
+        </button>
+        <button class="folder-tab tab-4" role="tab" aria-selected="false" data-tab="anio-4">
+          <span class="tab-num">04</span>
+          <span class="tab-label">4º + TESIS</span>
+        </button>
+      </div>
+
+      <!-- CUERPO DE LA CARPETA ACTIVA -->
+      <section class="folder-body theme-inicio" id="folder-body">
+
+        <!-- ==========================================
+             PANEL 00: INICIO
+             ========================================== -->
+        <div class="tab-panel active" id="panel-inicio" role="tabpanel">
+          
+          <div class="hero-grid">
+            <div class="hero-left">
+              <div class="status-pill">
+                <span class="status-dot"></span>
+                <span>ARCHIVO ESTUDIANTIL EN CONSTRUCCIÓN</span>
+              </div>
+
+              <h1 class="hero-title">
+                Antes de<br>
+                cursar,<br>
+                <span class="text-magenta">mirá la data.</span>
+              </h1>
+
+              <p class="hero-desc">
+                Un mapa colectivo para conocer las cátedras, comparar experiencias y encontrar recursos de la carrera de Artes Multimediales.
+              </p>
+
+              <button class="btn-explore" data-tab-trigger="anio-1">
+                <span>Explorar materias</span>
+                <span class="arrow">→</span>
+              </button>
+            </div>
+
+            <div class="hero-right">
+              <article class="sticky-note">
+                <div class="tape-strip" aria-hidden="true"></div>
+                <span class="mono-label">SOBRE ESTE ARCHIVO</span>
+                <h2 class="sticky-title">La experiencia también es conocimiento.</h2>
+                <p class="sticky-text">
+                  MULTIDATA nació entre estudiantes. Se actualiza con reseñas reales, apuntes, trabajos y recursos compartidos por la comunidad.
+                </p>
+                <hr class="sticky-divider">
+                <a href="TU_LINK_DE_GOOGLE_FORMS_AQUI" target="_blank" rel="noopener" class="sticky-cta">
+                  <span>COMPARTÍ TU EXPERIENCIA</span>
+                  <span>↗</span>
+                </a>
+              </article>
+            </div>
+          </div>
+
+          <hr class="section-divider">
+
+          <!-- CÓMO USARLO -->
+          <div class="how-to-section">
+            <span class="mono-label">CÓMO USARLO</span>
+            <div class="steps-grid">
+              <div class="step-card">
+                <span class="step-num">01</span>
+                <h3>Elegí un año</h3>
+                <p>Abrí una solapa del archivo para ver el plan de materias.</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">02</span>
+                <h3>Compará cátedras</h3>
+                <p>Revisá perfiles, horarios, herramientas y experiencias.</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">03</span>
+                <h3>Sumá tu voz</h3>
+                <p>Dejá una reseña y ayudá a mantener la información viva.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SELECCIÓN DEL ARCHIVO (CARRUSEL DE OBRAS) -->
+          <div class="showcase-box">
+            <div class="showcase-header">
+              <div>
+                <span class="mono-label text-light-muted">SELECCIÓN DEL ARCHIVO</span>
+                <h2 class="showcase-title">Obras que nos<br>quedaron vibrando.</h2>
+              </div>
+
+              <div class="carousel-controls">
+                <span class="carousel-counter" id="carousel-counter">01 / 03</span>
+                <button class="carousel-btn" id="prev-work" aria-label="Obra anterior">←</button>
+                <button class="carousel-btn" id="next-work" aria-label="Siguiente obra">→</button>
+              </div>
+            </div>
+
+            <div class="work-card" id="work-card">
+              <div class="work-media">
+                <span class="work-badge">OBRA SELECCIONADA</span>
+                <img id="work-img" src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1200&q=80" alt="Obra destacada" />
+                <div class="pixel-cluster yellow-cluster" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+
+              <div class="work-info">
+                <div>
+                  <span class="mono-label" id="work-code">MD-001</span>
+                  <h3 class="work-name" id="work-title">Lorem ipsum</h3>
+                  <p class="work-authors" id="work-authors">Lorem ipsum dolor sit amet</p>
+                </div>
+
+                <div class="work-meta-table">
+                  <div class="meta-row">
+                    <span class="meta-key">CÁTEDRA</span>
+                    <span class="meta-val" id="work-catedra">Artes Multimediales 1</span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="meta-key">FORMATO</span>
+                    <span class="meta-val" id="work-formato">Lorem ipsum</span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="meta-key">AÑO</span>
+                    <span class="meta-val" id="work-anio">2026</span>
+                  </div>
+                </div>
+
+                <a href="#" class="work-link" id="work-link">
+                  <span>VER FICHA DE OBRA</span>
+                  <span>→</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="carousel-progress">
+              <button class="progress-step active" data-slide="0">
+                <span class="prog-num">01</span>
+                <span class="prog-bar"></span>
+              </button>
+              <button class="progress-step" data-slide="1">
+                <span class="prog-num">02</span>
+                <span class="prog-bar"></span>
+              </button>
+              <button class="progress-step" data-slide="2">
+                <span class="prog-num">03</span>
+                <span class="prog-bar"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- BANNER AGRADECIMIENTO -->
+          <div class="gratitude-banner">
+            <div class="gratitude-left">
+              <span class="asterisk-icon" aria-hidden="true">✳</span>
+              <p>
+                Este archivo existe gracias a quienes comparten sus recorridos, dudas, trabajos y hallazgos.<br>
+                <strong>Gracias por hacer red.</strong>
+              </p>
+            </div>
+            <div class="pixel-grid-3x3" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ==========================================
+             PANELES DE AÑOS (GRILLAS)
+             ========================================== -->
+        <div class="tab-panel" id="panel-anio-1" role="tabpanel"></div>
+        <div class="tab-panel" id="panel-anio-2" role="tabpanel"></div>
+        <div class="tab-panel" id="panel-anio-3" role="tabpanel"></div>
+        <div class="tab-panel" id="panel-anio-4" role="tabpanel"></div>
+
+        <!-- ==========================================
+             PANEL DETALLE DE MATERIA Y CÁTEDRAS
+             ========================================== -->
+        <div class="tab-panel" id="panel-materia-detalle" role="tabpanel"></div>
+
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <span>ARCHIVO ABIERTO COLABORATIVO DE ARTES MULTIMEDIALES</span>
+    </footer>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
