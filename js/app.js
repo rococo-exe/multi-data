@@ -1,38 +1,115 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const folderBody = document.getElementById("folder-body");
   const desktopTabs = document.querySelectorAll(".folder-tab");
   const drawerTabs = document.querySelectorAll(".drawer-tab");
-  const folderBody = document.getElementById("folder-body");
-  const panels = document.querySelectorAll(".tab-panel");
-  const detailPanel = document.getElementById("panel-materia-detalle");
+  const tabPanels = document.querySelectorAll(".tab-panel");
 
-  // Elementos Menú Mobile
-  const mobileMenuBtn = document.getElementById("mobile-menu-toggle");
+  const mobileToggleBtn = document.getElementById("mobile-menu-toggle");
   const mobileDrawer = document.getElementById("mobile-drawer");
 
-  // =========================================================
-  // 1. RENDERIZAR GRILLAS DE MATERIAS DE CADA AÑO
-  // =========================================================
-  Object.entries(PLAN_ESTUDIOS).forEach(([key, data]) => {
-    const panel = document.getElementById(`panel-${key}`);
-    if (!panel) return;
+  const THEMES = {
+    "inicio": "theme-inicio",
+    "anio-1": "theme-anio-1",
+    "anio-2": "theme-anio-2",
+    "anio-3": "theme-anio-3",
+    "anio-4": "theme-anio-4"
+  };
 
-    const totalStr = String(data.materias.length).padStart(2, "0");
+  function setFolderTheme(themeKey) {
+    Object.values(THEMES).forEach(cls => folderBody.classList.remove(cls));
+    folderBody.classList.add(THEMES[themeKey] || "theme-inicio");
+  }
+
+  function closeMobileDrawer() {
+    mobileDrawer.classList.remove("open");
+    mobileDrawer.setAttribute("aria-hidden", "true");
+    mobileToggleBtn.classList.remove("is-open");
+    mobileToggleBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function openMobileDrawer() {
+    mobileDrawer.classList.add("open");
+    mobileDrawer.setAttribute("aria-hidden", "false");
+    mobileToggleBtn.classList.add("is-open");
+    mobileToggleBtn.setAttribute("aria-expanded", "true");
+  }
+
+  mobileToggleBtn.addEventListener("click", () => {
+    const isOpen = mobileDrawer.classList.contains("open");
+    if (isOpen) closeMobileDrawer();
+    else openMobileDrawer();
+  });
+
+  mobileDrawer.addEventListener("click", (e) => {
+    if (e.target === mobileDrawer) closeMobileDrawer();
+  });
+
+  function switchTab(tabKey) {
+    desktopTabs.forEach(btn => {
+      const isMatch = btn.dataset.tab === tabKey;
+      btn.classList.toggle("active", isMatch);
+      btn.setAttribute("aria-selected", isMatch ? "true" : "false");
+    });
+
+    drawerTabs.forEach(btn => {
+      const isMatch = btn.dataset.tab === tabKey;
+      btn.classList.toggle("active", isMatch);
+    });
+
+    tabPanels.forEach(panel => panel.classList.remove("active"));
+
+    if (tabKey === "inicio") {
+      document.getElementById("panel-inicio").classList.add("active");
+      setFolderTheme("inicio");
+    } else if (PLAN_ESTUDIOS[tabKey]) {
+      renderYearPanel(tabKey);
+      document.getElementById(`panel-${tabKey}`).classList.add("active");
+      setFolderTheme(tabKey);
+    }
+
+    closeMobileDrawer();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  desktopTabs.forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  drawerTabs.forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll("[data-tab-trigger]").forEach(el => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchTab(el.dataset.tabTrigger);
+    });
+  });
+
+  /* =========================================================
+     RENDER DE GRILLA DE MATERIAS POR AÑO
+     ========================================================= */
+  function renderYearPanel(anioKey) {
+    const data = PLAN_ESTUDIOS[anioKey];
+    const container = document.getElementById(`panel-${anioKey}`);
+    const totalMaterias = String(data.materias.length).padStart(2, "0");
 
     const hitoHTML = data.hito
       ? `
-      <div class="milestone-banner">
-        <div class="milestone-left">
-          <span class="milestone-badge">!</span>
-          <span>${data.hito.texto}</span>
+        <div class="milestone-banner">
+          <div class="milestone-left">
+            <span class="milestone-badge">!</span>
+            <span>${data.hito.texto}</span>
+          </div>
+          <span class="milestone-tag">${data.hito.etiqueta}</span>
         </div>
-        <span class="milestone-tag">${data.hito.etiqueta}</span>
-      </div>`
+      `
       : "";
 
     const cardsHTML = data.materias
       .map(
         (m) => `
-        <article class="subject-card" data-open-subject="${m.codigo}" data-year-key="${key}">
+        <article class="subject-card" data-subject-code="${m.codigo}" data-anio-key="${anioKey}">
           <div>
             <div class="subject-card-top">
               <span class="subject-index">${m.num}</span>
@@ -50,17 +127,16 @@ document.addEventListener("DOMContentLoaded", () => {
       )
       .join("");
 
-    panel.innerHTML = `
+    container.innerHTML = `
       <div class="year-header">
         <div>
           <span class="mono-label">${data.kicker}</span>
           <h1 class="year-title">${data.titulo}</h1>
         </div>
         <div class="year-count-box">
-          <span class="year-count-num">${totalStr}</span>
+          <span class="year-count-num">${totalMaterias}</span>
           <div class="year-count-label">
-            <span>MATERIAS</span><br>
-            <span>EN ARCHIVO</span>
+            MATERIAS EN<br>ESTE AÑO
           </div>
         </div>
       </div>
@@ -69,308 +145,253 @@ document.addEventListener("DOMContentLoaded", () => {
         ${cardsHTML}
       </div>
     `;
-  });
 
-  // =========================================================
-  // 2. RENDERIZAR VISTA DETALLE DE MATERIA Y SUS CÁTEDRAS
-  // =========================================================
-  function openSubjectDetail(subjectCode, yearKey) {
-    const yearData = PLAN_ESTUDIOS[yearKey];
-    const baseMateria = yearData?.materias.find((m) => m.codigo === subjectCode);
+    container.querySelectorAll(".subject-card").forEach(card => {
+      card.addEventListener("click", () => {
+        openSubjectDetail(card.dataset.subjectCode, card.dataset.anioKey);
+      });
+    });
+  }
 
-    const data = DETALLE_MATERIAS[subjectCode] || {
-      codigo: subjectCode,
-      anioKey: yearKey,
-      anioLabel: yearData?.titulo || "AÑO",
-      nombre: baseMateria?.nombre || subjectCode,
-      bajada: `${baseMateria?.desc || ""} Una guía colectiva para entender enfoques, dinámicas y herramientas antes de elegir.`,
+  /* =========================================================
+     RENDER DE DETALLE DE MATERIA Y CÁTEDRAS
+     ========================================================= */
+  function openSubjectDetail(codigo, anioKey) {
+    const yearInfo = PLAN_ESTUDIOS[anioKey];
+    const baseMateria = yearInfo.materias.find(m => m.codigo === codigo);
+
+    const materia = DETALLE_MATERIAS[codigo] || {
+      codigo,
+      anioKey,
+      anioLabel: yearInfo.titulo,
+      nombre: baseMateria ? baseMateria.nombre : codigo,
+      bajada: baseMateria ? baseMateria.desc : "Archivo colaborativo de experiencias y programas.",
       programaPdf: "#",
       catedras: [
         {
-          nombre: "Próximamente",
-          titularPerfil: "Estamos recopilando reseñas de esta materia.",
-          descripcion: "Todavía no cargamos las experiencias de las cátedras de esta asignatura. Si ya la cursaste, podés sumar tu reseña anónima desde el botón superior.",
-          cursada: "A confirmar según SIU",
+          nombre: "Cátedra en construcción",
+          cantidadResenas: 0,
+          titularPerfil: "Todavía no hay reseñas cargadas para esta materia.",
+          descripcion: "Podés ser la primera persona en compartir tu experiencia de cursada, apuntes o programa usando el botón + SUMAR RESEÑA.",
+          cursada: "A confirmar según oferta SIU",
           regimen: "Anual / Cuatrimestral",
           modalidad: "Presencial",
-          herramientas: "Por definir",
-          idealPara: "Quienes quieran aportar la primera reseña de esta materia.",
-          suma: ["Podés enviar tu experiencia en 2 minutos desde + Sumar Reseña."],
-          aTenerEnCuenta: ["Sección en construcción colaborativa."],
+          herramientas: "A completar por la comunidad",
+          idealPara: "Estudiantes que quieran aportar información nueva al archivo.",
+          resumenResenas: "Aún no recibimos reseñas para esta asignatura. ¡Sumá la tuya desde el botón amarillo de arriba!",
+          suma: ["Espacio abierto para sumar experiencias reales de cursada."],
+          aTenerEnCuenta: ["Información pendiente de validación estudiantil."],
           materiales: []
         }
       ]
     };
 
-    function renderCatedraContent(catIndex) {
-      const cat = data.catedras[catIndex];
-      const sumaHTML = cat.suma.map((item) => `<li><span>→</span><span>${item}</span></li>`).join("");
-      const contrasHTML = cat.aTenerEnCuenta.map((item) => `<li><span>→</span><span>${item}</span></li>`).join("");
+    renderSubjectDetail(materia, 0);
 
-      const matCount = String(cat.materiales.length).padStart(2, "0");
-      const materialesHTML =
-        cat.materiales.length > 0
-          ? cat.materiales
-              .map(
-                (mat) => `
-              <a href="${mat.url}" target="_blank" rel="noopener" class="material-row">
-                <div class="material-left">
-                  <span class="material-type">${mat.tipo}</span>
-                  <div>
-                    <div class="material-name">${mat.titulo}</div>
-                    <div class="material-meta">${mat.meta}</div>
-                  </div>
-                </div>
-                <span>→</span>
-              </a>
-            `
-              )
-              .join("")
-          : `<p style="padding: 20px 0; font-size: 0.9rem; opacity: 0.8;">Aún no hay archivos adjuntos para esta cátedra.</p>`;
+    tabPanels.forEach(p => p.classList.remove("active"));
+    document.getElementById("panel-materia-detalle").classList.add("active");
+    setFolderTheme(anioKey);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-      return `
-        <div class="catedra-overview-grid">
-          <div>
-            <span class="mono-label">PERFIL / ${cat.nombre.toUpperCase()}</span>
-            <h2 class="perfil-headline">${cat.titularPerfil}</h2>
-            <p class="perfil-desc">${cat.descripcion}</p>
-          </div>
+  function renderSubjectDetail(materia, catedraIndex) {
+    const container = document.getElementById("panel-materia-detalle");
+    const cat = materia.catedras[catedraIndex];
+    const countLabel = cat.cantidadResenas
+      ? `${cat.cantidadResenas} ${cat.cantidadResenas === 1 ? "RESEÑA RECOPILADA" : "RESEÑAS RECOPILADAS"}`
+      : "SIN RESEÑAS AÚN";
 
-          <div class="catedra-specs-table">
-            <div class="spec-row">
-              <span class="spec-key">CURSADA</span>
-              <span class="spec-val">${cat.cursada}</span>
-            </div>
-            <div class="spec-row">
-              <span class="spec-key">RÉGIMEN</span>
-              <span class="spec-val">${cat.regimen}</span>
-            </div>
-            <div class="spec-row">
-              <span class="spec-key">MODALIDAD</span>
-              <span class="spec-val">${cat.modalidad}</span>
-            </div>
-            <div class="spec-row">
-              <span class="spec-key">HERRAMIENTAS</span>
-              <span class="spec-val">${cat.herramientas}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="ideal-box">
-          <span class="ideal-label">IDEAL PARA</span>
-          <span class="ideal-text">${cat.idealPara}</span>
-        </div>
-
-        <div class="pros-cons-grid">
-          <div class="pc-column">
-            <div class="pc-header">LO QUE SUMA</div>
-            <ul class="pc-list">${sumaHTML}</ul>
-          </div>
-          <div class="pc-column">
-            <div class="pc-header">A TENER EN CUENTA</div>
-            <ul class="pc-list">${contrasHTML}</ul>
-          </div>
-        </div>
-
-        <div class="materials-drawer">
-          <div class="materials-header">
-            <div>
-              <span class="mono-label">CAJÓN 03</span>
-              <h3 class="materials-title">Materiales interesantes</h3>
-            </div>
-            <span class="materials-count">${matCount} ARCHIVOS</span>
-          </div>
-          <div class="materials-list">
-            ${materialesHTML}
-          </div>
-        </div>
-      `;
-    }
-
-    const catedraTabsHTML = data.catedras
+    const catedraButtonsHTML = materia.catedras
       .map(
         (c, idx) => `
-        <button class="catedra-tab-btn ${idx === 0 ? "active" : ""}" data-cat-idx="${idx}">
+        <button class="catedra-tab-btn ${idx === catedraIndex ? "active" : ""}" data-cat-idx="${idx}">
           ${c.nombre}
         </button>
       `
       )
       .join("");
 
-    detailPanel.innerHTML = `
-      <button class="back-link" id="btn-back-year">← VOLVER A ${data.anioLabel}</button>
+    const sumaHTML = cat.suma.map(item => `<li><span>+</span><span>${item}</span></li>`).join("");
+    const contrasHTML = cat.aTenerEnCuenta.map(item => `<li><span>–</span><span>${item}</span></li>`).join("");
+
+    const materialesHTML = cat.materiales.length
+      ? cat.materiales
+          .map(
+            mat => `
+          <a href="${mat.url}" target="_blank" rel="noopener" class="material-row">
+            <div class="material-left">
+              <span class="material-type">${mat.tipo}</span>
+              <div>
+                <div class="material-name">${mat.titulo}</div>
+                <div class="material-meta">${mat.meta}</div>
+              </div>
+            </div>
+            <span>↗</span>
+          </a>
+        `
+          )
+          .join("")
+      : `<p style="padding-top:18px; font-size:0.9rem; opacity:0.8;">Todavía no hay archivos subidos para esta cátedra. ¡Podés compartir los tuyos en + SUMAR RESEÑA!</p>`;
+
+    container.innerHTML = `
+      <button class="back-link" id="btn-back-to-year">← VOLVER A ${materia.anioLabel}</button>
 
       <div class="subject-detail-header">
         <div>
-          <span class="mono-label">${data.codigo} · ${data.anioLabel}</span>
-          <h1 class="detail-title">${data.nombre}</h1>
-          <p class="detail-subtitle">${data.bajada}</p>
+          <span class="mono-label">${materia.anioLabel} · ${materia.codigo}</span>
+          <h1 class="detail-title">${materia.nombre}</h1>
+          <p class="detail-subtitle">${materia.bajada}</p>
         </div>
 
-        <a href="${data.programaPdf}" target="_blank" rel="noopener" class="btn-download-pdf">
+        <a href="${materia.programaPdf}" target="_blank" rel="noopener" class="btn-download-pdf">
           <span class="pdf-badge">PDF</span>
-          <span>DESCARGAR PROGRAMA OFICIAL</span>
+          <span>DESCARGAR PROGRAMA</span>
         </a>
       </div>
 
       <div class="catedras-selector-bar">
-        <span class="catedra-bar-label">ELEGÍ CÁTEDRA</span>
-        ${catedraTabsHTML}
+        <span class="catedra-bar-label">CÁTEDRAS</span>
+        ${catedraButtonsHTML}
       </div>
 
-      <div id="catedra-dynamic-body">
-        ${renderCatedraContent(0)}
+      <div class="catedra-overview-grid">
+        <div>
+          <span class="mono-label">PERFIL DE LA CÁTEDRA</span>
+          <h2 class="perfil-headline">${cat.titularPerfil}</h2>
+          <p class="perfil-desc">${cat.descripcion}</p>
+
+          <div class="ideal-box">
+            <span class="ideal-label">IDEAL PARA</span>
+            <span class="ideal-text">${cat.idealPara}</span>
+          </div>
+        </div>
+
+        <div class="catedra-specs-table">
+          <div class="spec-row">
+            <span class="spec-key">CURSADA</span>
+            <span class="spec-val">${cat.cursada}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">RÉGIMEN</span>
+            <span class="spec-val">${cat.regimen}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">MODALIDAD</span>
+            <span class="spec-val">${cat.modalidad}</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-key">HERRAMIENTAS</span>
+            <span class="spec-val">${cat.herramientas}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE RESUMEN DE RESEÑAS -->
+      <div class="reviews-summary-box">
+        <div class="reviews-summary-header">
+          <span class="mono-label">SÍNTESIS DE EXPERIENCIAS ESTUDIANTILES</span>
+          <span class="reviews-count-pill">${countLabel}</span>
+        </div>
+        <p class="reviews-summary-text">${cat.resumenResenas}</p>
+      </div>
+
+      <div class="pros-cons-grid">
+        <div class="pc-column">
+          <div class="pc-header">LO QUE SUMA</div>
+          <ul class="pc-list">${sumaHTML}</ul>
+        </div>
+        <div class="pc-column">
+          <div class="pc-header">A TENER EN CUENTA</div>
+          <ul class="pc-list">${contrasHTML}</ul>
+        </div>
+      </div>
+
+      <div class="materials-drawer">
+        <div class="materials-header">
+          <div>
+            <span class="mono-label">ARCHIVO COMPARTIDO</span>
+            <h3 class="materials-title">Materiales y recursos</h3>
+          </div>
+          <span class="materials-count">${String(cat.materiales.length).padStart(2, "0")} ARCHIVOS DISPONIBLES</span>
+        </div>
+        <div>
+          ${materialesHTML}
+        </div>
       </div>
     `;
 
-    panels.forEach((p) => p.classList.remove("active"));
-    detailPanel.classList.add("active");
-    folderBody.className = `folder-body theme-${data.anioKey}`;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-
-    document.getElementById("btn-back-year").addEventListener("click", () => {
-      activateTab(data.anioKey);
+    document.getElementById("btn-back-to-year").addEventListener("click", () => {
+      switchTab(materia.anioKey);
     });
 
-    const catBtns = detailPanel.querySelectorAll(".catedra-tab-btn");
-    const dynamicBody = document.getElementById("catedra-dynamic-body");
-
-    catBtns.forEach((btn) => {
+    container.querySelectorAll(".catedra-tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        catBtns.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        dynamicBody.innerHTML = renderCatedraContent(Number(btn.dataset.catIdx));
+        renderSubjectDetail(materia, Number(btn.dataset.catIdx));
       });
     });
   }
 
-  document.addEventListener("click", (e) => {
-    const card = e.target.closest("[data-open-subject]");
-    if (card) {
-      openSubjectDetail(card.dataset.openSubject, card.dataset.yearKey);
-    }
-  });
-
-  // =========================================================
-  // 3. CAMBIO DE SOLAPAS (DESKTOP + MOBILE DRAWER)
-  // =========================================================
-  function closeMobileDrawer() {
-    mobileDrawer.classList.remove("open");
-    mobileMenuBtn.classList.remove("is-open");
-    mobileMenuBtn.setAttribute("aria-expanded", "false");
-    mobileDrawer.setAttribute("aria-hidden", "true");
-  }
-
-  function activateTab(tabName) {
-    desktopTabs.forEach((tab) => {
-      const isTarget = tab.dataset.tab === tabName;
-      tab.classList.toggle("active", isTarget);
-      tab.setAttribute("aria-selected", isTarget);
-    });
-
-    drawerTabs.forEach((tab) => {
-      tab.classList.toggle("active", tab.dataset.tab === tabName);
-    });
-
-    panels.forEach((panel) => {
-      panel.classList.toggle("active", panel.id === `panel-${tabName}`);
-    });
-
-    folderBody.className = `folder-body theme-${tabName}`;
-    closeMobileDrawer();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  desktopTabs.forEach((tab) => {
-    tab.addEventListener("click", () => activateTab(tab.dataset.tab));
-  });
-
-  drawerTabs.forEach((tab) => {
-    tab.addEventListener("click", () => activateTab(tab.dataset.tab));
-  });
-
-  document.querySelectorAll("[data-tab-trigger]").forEach((trigger) => {
-    trigger.addEventListener("click", (e) => {
-      e.preventDefault();
-      activateTab(trigger.dataset.tabTrigger);
-    });
-  });
-
-  mobileMenuBtn?.addEventListener("click", () => {
-    const isOpen = mobileDrawer.classList.toggle("open");
-    mobileMenuBtn.classList.toggle("is-open", isOpen);
-    mobileMenuBtn.setAttribute("aria-expanded", isOpen);
-    mobileDrawer.setAttribute("aria-hidden", !isOpen);
-  });
-
-  // =========================================================
-  // 4. CARRUSEL DE OBRAS DESTACADAS (FLECHAS + SWIPE TÁCTIL)
-  // =========================================================
+  /* =========================================================
+     CARRUSEL DE OBRAS DESTACADAS (BOTONES + SWIPE MOBILE)
+     ========================================================= */
   let currentSlide = 0;
-  const counterEl = document.getElementById("carousel-counter");
-  const imgEl = document.getElementById("work-img");
-  const codeEl = document.getElementById("work-code");
-  const titleEl = document.getElementById("work-title");
-  const authorsEl = document.getElementById("work-authors");
-  const catedraEl = document.getElementById("work-catedra");
-  const formatoEl = document.getElementById("work-formato");
-  const anioEl = document.getElementById("work-anio");
-  const linkEl = document.getElementById("work-link");
+  const workImg = document.getElementById("work-img");
+  const workCode = document.getElementById("work-code");
+  const workTitle = document.getElementById("work-title");
+  const workAuthors = document.getElementById("work-authors");
+  const workCatedra = document.getElementById("work-catedra");
+  const workFormato = document.getElementById("work-formato");
+  const workAnio = document.getElementById("work-anio");
+  const workLink = document.getElementById("work-link");
+  const carouselCounter = document.getElementById("carousel-counter");
   const progressSteps = document.querySelectorAll(".progress-step");
+  const workCard = document.getElementById("work-card");
 
   function renderSlide(index) {
-    const total = OBRAS_DESTACADAS.length;
-    currentSlide = (index + total) % total;
+    currentSlide = (index + OBRAS_DESTACADAS.length) % OBRAS_DESTACADAS.length;
     const obra = OBRAS_DESTACADAS[currentSlide];
 
-    counterEl.textContent = `${String(currentSlide + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
-    imgEl.src = obra.imagen;
-    imgEl.alt = obra.titulo;
-    codeEl.textContent = obra.codigo;
-    titleEl.textContent = obra.titulo;
-    authorsEl.textContent = obra.autores;
-    catedraEl.textContent = obra.catedra;
-    formatoEl.textContent = obra.formato;
-    anioEl.textContent = obra.anio;
-    linkEl.href = obra.url;
+    workImg.src = obra.imagen;
+    workImg.alt = obra.titulo;
+    workCode.textContent = obra.codigo;
+    workTitle.textContent = obra.titulo;
+    workAuthors.textContent = obra.autores;
+    workCatedra.textContent = obra.catedra;
+    workFormato.textContent = obra.formato;
+    workAnio.textContent = obra.anio;
+    workLink.href = obra.url;
+
+    carouselCounter.textContent = `${String(currentSlide + 1).padStart(2, "0")} / ${String(OBRAS_DESTACADAS.length).padStart(2, "0")}`;
 
     progressSteps.forEach((step, idx) => {
       step.classList.toggle("active", idx === currentSlide);
     });
   }
 
-  document.getElementById("prev-work")?.addEventListener("click", () => renderSlide(currentSlide - 1));
-  document.getElementById("next-work")?.addEventListener("click", () => renderSlide(currentSlide + 1));
+  document.getElementById("prev-work").addEventListener("click", () => renderSlide(currentSlide - 1));
+  document.getElementById("next-work").addEventListener("click", () => renderSlide(currentSlide + 1));
 
-  // Swipe táctil en mobile
-  const workCardEl = document.getElementById("work-card");
-  let touchStartX = 0;
-
-  workCardEl?.addEventListener(
-    "touchstart",
-    (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    },
-    { passive: true }
-  );
-
-  workCardEl?.addEventListener(
-    "touchend",
-    (e) => {
-      const touchEndX = e.changedTouches[0].screenX;
-      const diff = touchStartX - touchEndX;
-      if (Math.abs(diff) > 45) {
-        if (diff > 0) {
-          renderSlide(currentSlide + 1);
-        } else {
-          renderSlide(currentSlide - 1);
-        }
-      }
-    },
-    { passive: true }
-  );
-
-  progressSteps.forEach((step) => {
+  progressSteps.forEach(step => {
     step.addEventListener("click", () => renderSlide(Number(step.dataset.slide)));
   });
+
+  if (workCard) {
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    workCard.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+
+    workCard.addEventListener("touchend", (e) => {
+      const diffX = e.changedTouches[0].clientX - touchStartX;
+      const diffY = e.changedTouches[0].clientY - touchStartY;
+
+      if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
+        if (diffX < 0) renderSlide(currentSlide + 1);
+        else renderSlide(currentSlide - 1);
+      }
+    }, { passive: true });
+  }
 });

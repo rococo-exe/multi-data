@@ -1193,6 +1193,40 @@ body {
 }
 
 /* =========================================================
+   BLOQUE SÍNTESIS DE RESEÑAS ESTUDIANTILES
+   ========================================================= */
+.reviews-summary-box {
+  border: 1.5px solid currentColor;
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+.reviews-summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.reviews-count-pill {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  background-color: var(--accent-yellow);
+  color: var(--text-dark);
+  border: 1px solid var(--border-dark);
+}
+
+.reviews-summary-text {
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+/* =========================================================
    CUADRO PROS VS CONTRAS (DOS TONOS DIFERENCIADOS)
    ========================================================= */
 .pros-cons-grid {
